@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Chogo Cafe — Digital Menu</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet" />
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bgCream: '#FDF6F0',
+            cardWhite: '#FFFFFF',
+            textDark: '#3E2723',
+            textSoft: '#8D7B68',
+            accent: '#D9A05B',
+            accentLight: '#F7E7D5',
+          },
+          fontFamily: {
+            display: ['"Playfair Display"', 'serif'],
+            body: ['"Outfit"', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'Outfit', sans-serif; background-color: #FDF6F0; color: #3E2723; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .modal-enter { animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .fade-in { animation: fadeIn 0.3s ease forwards; }
+    
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    #cart-drawer {
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      transform: translateY(100%);
+    }
+    #cart-drawer.open { transform: translateY(0); }
+
+    #checkout-modal, #note-modal {
+      transition: opacity 0.3s ease;
+      opacity: 0; pointer-events: none;
+    }
+    #checkout-modal.show, #note-modal.show { opacity: 1; pointer-events: auto; }
+
+    #struk-page { display: none; }
+    #struk-page.show { display: block; animation: fadeIn 0.4s ease; }
+    #menu-page.hide { display: none; }
+  </style>
+</head>
+<body class="antialiased pb-24">
+
+<div id="app" class="max-w-md mx-auto relative bg-bgCream min-h-screen shadow-2xl overflow-hidden">
+
+  <!-- ═══════════════════════════════════════
+       MENU PAGE
+  ════════════════════════════════════════ -->
+  <div id="menu-page">
+
+    <!-- Header -->
+    <header class="pt-8 pb-6 px-6 flex justify-between items-center">
+      <div>
+        <p class="text-textSoft text-sm font-medium mb-0.5">Welcome,</p>
+        <h1 class="text-textDark text-2xl font-bold font-display tracking-wide">Chōgō Guest</h1>
+      </div>
+      <div class="w-10 h-10 bg-cardWhite rounded-full flex items-center justify-center shadow-sm text-textDark">
+        <i data-lucide="bell" class="w-5 h-5"></i>
+      </div>
+    </header>
+
+    <!-- Wait Time & Info Banner -->
+    <div class="mx-6 mb-6 rounded-[1.5rem] bg-accent p-6 text-white shadow-lg relative overflow-hidden">
+      <div class="relative z-10">
+        <p class="text-white/80 text-xs font-semibold tracking-wider uppercase mb-1">Queue Status</p>
+        <h2 class="text-2xl font-bold mb-1">Queue Time</h2>
+        <p class="text-sm text-white/90 font-medium mb-3">Estimated wait: <span id="wait-time-text" class="font-bold text-white"></span></p>
+        
+       <!-- Info Tambahan (WiFi & Instagram) -->
+        <div class="flex gap-2">
+          <div class="inline-flex items-center gap-1.5 bg-white/20 px-3 py-1.5 rounded-full backdrop-blur-sm">
+            <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
+            <span class="text-xs font-medium">PW: <strong>chogochogo15</strong></span>
+          </div>
+          <!-- Tombol Instagram (Clickable dengan Raw SVG Pasti Muncul) -->
+          <a href="https://instagram.com/chogocoffee" target="_blank" class="inline-flex items-center gap-1.5 bg-white/20 px-3 py-1.5 rounded-full backdrop-blur-sm hover:bg-white/30 transition-colors cursor-pointer text-white">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="20" height="20" x="2" y="2" rx="5" ry="5"></rect>
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+              <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"></line>
+            </svg>
+            <span class="text-xs font-medium"><strong>@chogocoffee</strong></span>
+          </a>
+        </div>
+
+      </div>
+      <!-- Abstract shapes -->
+      <div class="absolute -right-6 -bottom-6 w-32 h-32 bg-white/10 rounded-full blur-xl"></div>
+      <div class="absolute -top-6 -right-2 w-20 h-20 bg-white/10 rounded-full blur-lg"></div>
+      <i data-lucide="clock" class="absolute top-6 right-6 w-12 h-12 text-white/20"></i>
+    </div>
+
+    <!-- Category Pills -->
+    <div id="cat-pills" class="flex gap-3 px-6 overflow-x-auto no-scrollbar pb-2 mb-2"></div>
+
+    <!-- Menu Grid -->
+    <div id="menu-grid" class="px-6 mt-4 pb-12 grid grid-cols-2 gap-4"></div>
+
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       CART DRAWER
+  ════════════════════════════════════════ -->
+  <div id="cart-drawer" class="fixed bottom-0 left-0 right-0 z-40 bg-cardWhite rounded-t-[2rem] max-h-[85vh] flex flex-col shadow-[0_-10px_40px_rgba(0,0,0,0.08)] max-w-md mx-auto">
+    <div class="flex items-center justify-between px-7 pt-7 pb-4 border-b border-bgCream">
+      <h2 class="font-bold text-xl text-textDark">Your Cart</h2>
+      <button onclick="closeCart()" class="text-textSoft hover:text-textDark bg-bgCream p-2 rounded-full transition-colors">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+    
+    <div id="cart-items" class="overflow-y-auto flex-1 px-7 py-5 space-y-4 bg-cardWhite"></div>
+    
+    <div class="px-7 py-6 bg-cardWhite border-t border-bgCream">
+      <div class="flex justify-between items-center mb-5">
+        <span class="text-textSoft font-medium">Total Price</span>
+        <span class="text-textDark font-bold text-2xl" id="cart-total-display">Rp 0</span>
+      </div>
+      <button onclick="openCheckoutModal()" id="lock-btn" class="w-full py-4 rounded-2xl bg-accent text-white font-bold text-base tracking-wide disabled:opacity-50 disabled:cursor-not-allowed transition-transform active:scale-95 shadow-md shadow-accent/30 flex items-center justify-center gap-2">
+        <span>Checkout</span>
+        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Cart FAB -->
+  <button id="cart-fab" onclick="openCart()" class="fixed bottom-6 right-1/2 translate-x-1/2 z-30 flex items-center gap-3 px-6 py-4 rounded-full shadow-xl font-bold text-sm text-white bg-textDark border-[3px] border-bgCream transition-transform active:scale-95" style="display:none; width: max-content;">
+    <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+    <span><span id="fab-count">0</span> Items</span>
+    <div class="w-1 h-1 rounded-full bg-white/50"></div>
+    <span id="fab-price">Rp 0</span>
+  </button>
+
+  <!-- ═══════════════════════════════════════
+       CHECKOUT MODAL
+  ════════════════════════════════════════ -->
+  <div id="checkout-modal" class="fixed inset-0 z-50 flex items-end justify-center bg-textDark/40 backdrop-blur-sm max-w-md mx-auto">
+    <div class="w-full bg-cardWhite rounded-t-[2rem] px-7 pt-8 pb-10 shadow-2xl modal-enter">
+      <div class="flex justify-between items-center mb-6">
+        <h3 class="font-bold text-2xl text-textDark">Order Details</h3>
+        <button onclick="closeCheckoutModal()" class="text-textSoft bg-bgCream p-2 rounded-full"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div class="mb-6">
+        <label class="block text-textSoft text-sm font-semibold mb-2">Customer Name</label>
+        <input id="customer-name" type="text" placeholder="Enter your name" class="w-full bg-bgCream border-none rounded-2xl px-5 py-4 text-textDark font-medium placeholder-textSoft/50 focus:outline-none focus:ring-2 focus:ring-accent transition-all" />
+      </div>
+
+      <div class="mb-8">
+        <label class="block text-textSoft text-sm font-semibold mb-2">Order Type</label>
+        <div class="flex bg-bgCream p-1.5 rounded-2xl relative">
+          <button onclick="setOrderType('Dine In')" id="btn-dinein" class="flex-1 py-3 rounded-xl font-bold text-sm transition-all text-white bg-textDark shadow-md">Dine In</button>
+          <button onclick="setOrderType('Take Away')" id="btn-takeaway" class="flex-1 py-3 rounded-xl font-bold text-sm transition-all text-textSoft hover:text-textDark">Take Away</button>
+        </div>
+      </div>
+
+      <button onclick="processCheckout()" class="w-full py-4 rounded-2xl bg-textDark text-white font-bold text-base transition-transform active:scale-95 shadow-lg flex items-center justify-center gap-2">
+        <i data-lucide="check-circle" class="w-5 h-5"></i>
+        Generate Digital Struk
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       NOTE MODAL
+  ════════════════════════════════════════ -->
+  <div id="note-modal" class="fixed inset-0 z-50 flex items-end justify-center bg-textDark/40 backdrop-blur-sm max-w-md mx-auto">
+    <div class="w-full bg-cardWhite rounded-t-[2rem] px-7 pt-8 pb-10 shadow-2xl modal-enter">
+      <h3 class="font-bold text-2xl text-textDark mb-1">Add Note</h3>
+      <p class="text-textSoft text-sm mb-5 font-medium" id="note-item-name"></p>
+      
+      <input id="note-input" maxlength="30" type="text"
+        placeholder="e.g. less sweet, no ice"
+        class="w-full bg-bgCream border-none rounded-2xl px-5 py-4 text-textDark font-medium placeholder-textSoft/50 focus:outline-none focus:ring-2 focus:ring-accent transition-all"
+      />
+      <p class="text-right text-xs text-textSoft mt-2 font-medium"><span id="note-char-count">0</span>/30 chars</p>
+      
+      <div class="flex gap-3 mt-6">
+        <button onclick="cancelNote()" class="flex-1 py-4 rounded-2xl bg-bgCream text-textDark font-bold">Skip</button>
+        <button onclick="confirmNote()" class="flex-[2] py-4 rounded-2xl bg-accent text-white font-bold shadow-md shadow-accent/20">Add to Cart</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       STRUK PAGE
+  ════════════════════════════════════════ -->
+  <div id="struk-page" class="min-h-screen bg-bgCream p-6 flex flex-col">
+    <div class="bg-cardWhite rounded-[2rem] p-7 shadow-sm flex-1 flex flex-col relative overflow-hidden">
+      <div class="absolute top-0 left-0 right-0 h-3 bg-accent"></div>
+
+      <div class="text-center pb-6 border-b border-bgCream mt-4">
+        <h2 class="font-display text-3xl font-bold text-textDark mb-1">Chōgō Cafe</h2>
+        <p class="text-sm font-medium text-textSoft">Digital Order Summary</p>
+      </div>
+
+      <div class="py-5 border-b border-bgCream flex justify-between items-center">
+        <div>
+          <p class="text-xs text-textSoft font-semibold uppercase tracking-wider mb-1">Customer</p>
+          <p class="text-textDark font-bold text-lg" id="struk-cust-name">-</p>
+        </div>
+        <div class="text-right">
+          <p class="text-xs text-textSoft font-semibold uppercase tracking-wider mb-1">Type</p>
+          <div class="inline-block px-3 py-1 bg-accentLight text-accent font-bold text-xs rounded-full" id="struk-order-type">Dine In</div>
+        </div>
+      </div>
+
+      <div id="struk-items" class="py-5 space-y-4 flex-1"></div>
+
+      <div class="pt-5 pb-6 border-t border-bgCream">
+        <div class="flex justify-between items-end">
+          <span class="text-textSoft font-semibold uppercase tracking-widest text-sm">Total</span>
+          <div class="font-black text-3xl text-textDark" id="struk-total"></div>
+        </div>
+      </div>
+
+      <div class="bg-bgCream rounded-2xl p-4 text-center mt-auto">
+        <p class="text-textDark font-bold text-sm mb-1 flex items-center justify-center gap-1">
+          <i data-lucide="smartphone" class="w-4 h-4"></i> Show to Cashier
+        </p>
+        <p class="text-xs text-textSoft font-medium">Please proceed to the cashier for payment. This is not a queue ticket.</p>
+      </div>
+    </div>
+
+    <div class="mt-6">
+      <button onclick="resetAll()" class="w-full bg-transparent border-2 border-textDark text-textDark font-bold py-4 rounded-2xl transition-transform active:scale-95 flex items-center justify-center gap-2">
+        <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+        Start New Order
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const CONFIG = {
+  waitTime:  "~10 Min",
+};
+
+// MASUKKAN NAMA FILE FOTO DI BAGIAN 'img'
+// Jika img kosong "", sistem otomatis menampilkan Ikon Lucide.
+const menuData = [
+  // Iced Coffee
+  { id:1,  category:"Iced Coffee", name:"Iced Americano", desc:"Smooth espresso with water", price:12000, img: "icedamericano.jpg", bestseller:false, soldOut:false },
+  { id:2,  category:"Iced Coffee", name:"Iced Lemon Americano", desc:"Shaked americano with lemonade", price:15000, img: "icedlemonamericano.jpg", bestseller:false, soldOut:false },
+  { id:3,  category:"Iced Coffee", name:"Iced Peach Berrycano", desc:"Lovely americano with peach & raspberry", price:15000, img: "icedpeachberrycano.jpg", bestseller:false, soldOut:false },
+  { id:4,  category:"Iced Coffee", name:"Iced Classic Chōgō Creamy", desc:"Classic creamy milk & balanced espresso", price:14000, img: "icedchogoclassiccreamy.jpg", bestseller:true, soldOut:false },
+  { id:5,  category:"Iced Coffee", name:"Iced Aren Latte", desc:"Smoky sweetness of aren sugar", price:15000, img: "icedarenlatte.jpg", bestseller:true, soldOut:false },
+  { id:6,  category:"Iced Coffee", name:"Iced Butterscotch Latte", desc:"Aromatic butterscotch & whipped cream", price:15000, img: "icedbutterscotchlatte.jpg", bestseller:true, soldOut:false },
+  { id:7,  category:"Iced Coffee", name:"Iced Caramel Latte", desc:"Rich caramel syrup with golden sauce", price:15000, img: "icedcaramellatte.jpg", bestseller:false, soldOut:false },
+  { id:8,  category:"Iced Coffee", name:"Iced Hazelnut Latte", desc:"Nutty sweetness of royal hazelnut", price:15000, img: "icedhazelnutlatte.jpg", bestseller:false, soldOut:false },
+  { id:9,  category:"Iced Coffee", name:"Iced Latte", desc:"Simple, elegant, clean, and classic", price:13000, img: "icedlatte.jpg", bestseller:false, soldOut:false },
+  { id:10, category:"Iced Coffee", name:"Iced Cappucino", desc:"Bold espresso & milk through a cloud of foam", price:13000, img: "icedcappucino.jpg", bestseller:false, soldOut:false },
+
+  // Hot Coffee (Belum ada foto, dibiarkan kosong)
+  { id:11, category:"Hot Coffee", name:"V60", desc:"A manual pour-over brewing method", price:15000, img: "", bestseller:false, soldOut:false },
+  { id:12, category:"Hot Coffee", name:"Americano", desc:"Smooth espresso with hot water", price:10000, img: "", bestseller:false, soldOut:false },
+  { id:13, category:"Hot Coffee", name:"Latte", desc:"Comfort, creamy texture layer foam", price:12000, img: "", bestseller:false, soldOut:false },
+  { id:14, category:"Hot Coffee", name:"Cappucino", desc:"Classic Italian coffee icon", price:12000, img: "", bestseller:false, soldOut:false },
+  { id:15, category:"Hot Coffee", name:"Hazelnut Latte", desc:"Silky, pillowy mouthfeel hazelnut", price:13000, img: "", bestseller:false, soldOut:false },
+  { id:16, category:"Hot Coffee", name:"Caramel Latte", desc:"Buttery & rich caramel flavour", price:13000, img: "", bestseller:false, soldOut:false },
+  { id:17, category:"Hot Coffee", name:"Aren Latte", desc:"Earthy sweetness flavour", price:13000, img: "", bestseller:false, soldOut:false },
+
+  // Non Coffee
+  { id:18, category:"Non Coffee", name:"Choco Classic", desc:"Satisfying cocoa experience", price:14000, img: "chococlassic.jpg", bestseller:false, soldOut:false },
+  { id:19, category:"Non Coffee", name:"Choco Caramel", desc:"Chocolate swirled with buttery caramel", price:15000, img: "chochocaramel.jpg", bestseller:false, soldOut:false }, // Sesuai typo di nama file Bapak (chochocaramel)
+  { id:20, category:"Non Coffee", name:"Choco Hazelnut", desc:"The nutty masterpiece", price:15000, img: "chocohazelnut.jpg", bestseller:false, soldOut:false },
+  { id:21, category:"Non Coffee", name:"Matcha Latte", desc:"Pure green energy, focused boost", price:15000, img: "matchalatte.jpg", bestseller:false, soldOut:false },
+  { id:22, category:"Non Coffee", name:"Strawberry Matcha", desc:"Strawberry jam topped with earthy matcha", price:16000, img: "strawberrymatcha.jpg", bestseller:true, soldOut:false },
+  { id:23, category:"Non Coffee", name:"Cookies & Cream", desc:"Crunchy oreo meet a vanilla cream base", price:15000, img: "cookies&cream.jpg", bestseller:false, soldOut:false },
+  { id:24, category:"Non Coffee", name:"Oreo Chocolate Milk", desc:"The ultimate choco crunch", price:16000, img: "oreochocolatemilk.jpg", bestseller:false, soldOut:false },
+  { id:25, category:"Non Coffee", name:"Red Velvet", desc:"Bold color, silky texture, timeless flavour", price:15000, img: "redvelvet.jpg", bestseller:false, soldOut:false },
+  { id:26, category:"Non Coffee", name:"Strawberry Milk", desc:"Silky, pink, and perfectly sweet", price:15000, img: "strawberrymilk.jpg", bestseller:false, soldOut:false },
+  { id:27, category:"Non Coffee", name:"Lychee Butterfly", desc:"Lychee, nata de coco, topped butterfly pea tea", price:15000, img: "lycheebutterfly.jpg", bestseller:false, soldOut:false },
+  { id:28, category:"Non Coffee", name:"Lemon tea", desc:"Refreshing lemon tea", price:10000, img: "lemontea.jpg", bestseller:false, soldOut:false },
+
+  // Food (Belum ada foto, dibiarkan kosong)
+  { id:29, category:"Food", name:"Dimsum Kuah Keju", desc:"Creamy cheese broth dimsum", price:15000, img: "", bestseller:true, soldOut:false },
+  { id:30, category:"Food", name:"Cireng Kuah Keju", desc:"Crispy cireng with cheese broth", price:15000, img: "", bestseller:false, soldOut:false },
+  { id:31, category:"Food", name:"French Fries", desc:"Crispy golden fries", price:12000, img: "", bestseller:false, soldOut:false },
+  { id:32, category:"Food", name:"Sausage", desc:"Fried savory sausage", price:10000, img: "", bestseller:false, soldOut:false },
+  { id:33, category:"Food", name:"Chicken Popcorn", desc:"Bite-sized crispy chicken", price:12000, img: "", bestseller:true, soldOut:false },
+];
+
+let cart = [];           
+let pendingItemId = null; 
+let activeCategory = "All";
+let selectedOrderType = "Dine In"; 
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('wait-time-text').textContent = CONFIG.waitTime;
+  lucide.createIcons();
+  buildCategoryPills();
+  renderMenu("All");
+  document.getElementById('note-input').addEventListener('input', function() {
+    document.getElementById('note-char-count').textContent = this.value.length;
+  });
+});
+
+function buildCategoryPills() {
+  const cats = ["All", "Iced Coffee", "Hot Coffee", "Non Coffee", "Food"];
+  const container = document.getElementById('cat-pills');
+  container.innerHTML = cats.map(c => `
+    <button
+      onclick="selectCategory('${c}')"
+      class="cat-pill flex-shrink-0 px-6 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap transition-all duration-300 ${c === 'All' ? 'bg-accent text-white shadow-md' : 'bg-cardWhite text-textSoft hover:bg-accentLight hover:text-accent'}"
+    >${c}</button>
+  `).join('');
+}
+
+function selectCategory(cat) {
+  activeCategory = cat;
+  const buttons = document.querySelectorAll('.cat-pill');
+  buttons.forEach(el => {
+    if(el.textContent === cat) {
+      el.className = "cat-pill flex-shrink-0 px-6 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap transition-all duration-300 bg-accent text-white shadow-md";
+    } else {
+      el.className = "cat-pill flex-shrink-0 px-6 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap transition-all duration-300 bg-cardWhite text-textSoft hover:bg-accentLight hover:text-accent";
+    }
+  });
+  renderMenu(cat);
+}
+
+function renderMenu(cat) {
+  let items = cat === "All" ? menuData : menuData.filter(m => m.category === cat);
+  items.sort((a, b) => (b.bestseller === a.bestseller) ? 0 : b.bestseller ? 1 : -1);
+
+  const grid  = document.getElementById('menu-grid');
+  grid.innerHTML = items.map(item => menuCard(item)).join('');
+  lucide.createIcons(); 
+}
+
+function menuCard(item) {
+  const iconMap = { "Iced Coffee": "cup-soda", "Hot Coffee": "coffee", "Non Coffee": "glass-water", "Food": "utensils" };
+  const iconName = iconMap[item.category] || "coffee";
+
+  const bsBadge = item.bestseller
+    ? `<div class="absolute top-2 right-2 bg-accent text-white text-[10px] font-bold px-2 py-1 rounded-md shadow-sm uppercase tracking-wide flex items-center gap-1 z-10"><i data-lucide="star" class="w-3 h-3"></i> Best</div>`
+    : '';
+  
+  const soOverlay = item.soldOut
+    ? `<div class="absolute inset-0 z-10 flex items-center justify-center bg-cardWhite/70 backdrop-blur-[2px] rounded-3xl">
+         <span class="text-xs font-bold tracking-widest text-white bg-textDark px-4 py-1.5 rounded-full">SOLD OUT</span>
+       </div>` : '';
+
+  const addBtn = item.soldOut
+    ? `<button disabled class="w-8 h-8 rounded-full bg-bgCream text-textSoft cursor-not-allowed flex items-center justify-center"><i data-lucide="plus" class="w-4 h-4"></i></button>`
+    : `<button onclick="triggerNoteModal(${item.id})" class="w-8 h-8 rounded-full bg-textDark text-white flex items-center justify-center hover:bg-accent transition-colors active:scale-90"><i data-lucide="plus" class="w-4 h-4"></i></button>`;
+
+  // Pastikan fotonya object-cover supaya penuh, tapi kita akan tinggikan wadahnya
+  const mediaContent = item.img && item.img.trim() !== ""
+    ? `<img src="${item.img}" alt="${item.name}" class="w-full h-full object-cover rounded-2xl" onerror="this.outerHTML='<i data-lucide=\\'${iconName}\\' class=\\'w-10 h-10 text-accent/50\\'></i>'" />`
+    : `<i data-lucide="${iconName}" class="w-10 h-10 text-accent/50"></i>`;
+
+  return `
+    <div class="bg-cardWhite rounded-[1.5rem] p-3 shadow-sm flex flex-col relative border border-bgCream transition-transform active:scale-[0.98]">
+      ${soOverlay}
+      <!-- FIX: Ubah 'h-32' menjadi 'aspect-square' (Rasio 1:1) agar foto lebih tinggi dan proporsional -->
+      <div class="aspect-square bg-bgCream rounded-2xl mb-3 flex items-center justify-center relative overflow-hidden ${item.soldOut ? 'opacity-50 grayscale' : ''}">
+        ${mediaContent}
+        ${bsBadge}
+      </div>
+      <h3 class="text-textDark font-bold text-sm leading-tight line-clamp-1">${item.name}</h3>
+      <p class="text-textSoft text-[11px] mt-1 mb-3 flex-1 line-clamp-2 leading-relaxed">${item.desc}</p>
+      
+      <div class="mt-auto flex items-center justify-between pt-2 border-t border-bgCream">
+        <span class="text-textDark font-black text-sm">${item.soldOut ? '-' : formatRp(item.price)}</span>
+        ${addBtn}
+      </div>
+    </div>
+  `;
+}
+
+function triggerNoteModal(itemId) {
+  pendingItemId = itemId;
+  const item = menuData.find(m => m.id === itemId);
+  document.getElementById('note-item-name').textContent = item.name;
+  document.getElementById('note-input').value = '';
+  document.getElementById('note-char-count').textContent = '0';
+  document.getElementById('note-modal').classList.add('show');
+}
+function hideNoteModal() { document.getElementById('note-modal').classList.remove('show'); }
+
+function confirmNote() {
+  const note = document.getElementById('note-input').value.trim();
+  hideNoteModal();
+  addToCart(pendingItemId, note);
+  pendingItemId = null;
+}
+function cancelNote() {
+  hideNoteModal();
+  addToCart(pendingItemId, '');
+  pendingItemId = null;
+}
+
+function addToCart(itemId, note) {
+  const item     = menuData.find(m => m.id === itemId);
+  const existing = cart.find(c => c.id === itemId && c.note === note);
+  if (existing) existing.qty++;
+  else cart.push({ ...item, qty: 1, note });
+
+  updateCartUI();
+  openCart();
+}
+
+function removeFromCart(index) {
+  cart.splice(index, 1);
+  updateCartUI();
+  if (cart.length === 0) closeCart();
+}
+
+function changeQty(index, delta) {
+  cart[index].qty += delta;
+  if (cart[index].qty <= 0) removeFromCart(index);
+  else updateCartUI();
+}
+
+function updateCartUI() {
+  const total = cart.reduce((sum, c) => sum + c.price * c.qty, 0);
+  const itemCount = cart.reduce((s, c) => s + c.qty, 0);
+
+  const fab = document.getElementById('cart-fab');
+  if (cart.length > 0) {
+    fab.style.display = 'flex';
+    document.getElementById('fab-count').textContent  = itemCount;
+    document.getElementById('fab-price').textContent  = formatRp(total);
+  } else {
+    fab.style.display = 'none';
+  }
+
+  document.getElementById('cart-total-display').textContent = formatRp(total);
+  document.getElementById('lock-btn').disabled = cart.length === 0;
+
+  const container = document.getElementById('cart-items');
+  if (cart.length === 0) {
+    container.innerHTML = `
+      <div class="flex flex-col items-center justify-center py-10 text-textSoft">
+        <i data-lucide="shopping-bag" class="w-12 h-12 mb-3 opacity-30"></i>
+        <p class="text-sm font-semibold">Your cart is empty</p>
+      </div>`;
+    lucide.createIcons();
+    return;
+  }
+  
+  container.innerHTML = cart.map((c, i) => `
+    <div class="flex items-center gap-3 bg-cardWhite border border-bgCream rounded-2xl p-4 shadow-sm">
+      <div class="flex-1 min-w-0">
+        <p class="text-textDark font-bold text-sm leading-tight">${c.name}</p>
+        ${c.note ? `<p class="text-textSoft text-xs mt-1 font-medium"><span class="bg-bgCream px-2 py-0.5 rounded-md inline-block">📝 ${c.note}</span></p>` : ''}
+        <p class="text-accent font-black text-sm mt-2">${formatRp(c.price)}</p>
+      </div>
+      <div class="flex items-center gap-3 bg-bgCream p-1.5 rounded-xl">
+        <button onclick="changeQty(${i},-1)" class="w-7 h-7 rounded-lg bg-cardWhite text-textDark font-bold flex items-center justify-center shadow-sm"><i data-lucide="minus" class="w-3 h-3"></i></button>
+        <span class="text-textDark font-bold text-sm w-4 text-center">${c.qty}</span>
+        <button onclick="changeQty(${i},1)"  class="w-7 h-7 rounded-lg bg-cardWhite text-textDark font-bold flex items-center justify-center shadow-sm"><i data-lucide="plus" class="w-3 h-3"></i></button>
+      </div>
+    </div>
+  `).join('');
+  lucide.createIcons();
+}
+
+function openCart()  { document.getElementById('cart-drawer').classList.add('open'); }
+function closeCart() { document.getElementById('cart-drawer').classList.remove('open'); }
+
+function openCheckoutModal() {
+  if (cart.length === 0) return;
+  closeCart();
+  document.getElementById('checkout-modal').classList.add('show');
+}
+function closeCheckoutModal() {
+  document.getElementById('checkout-modal').classList.remove('show');
+}
+
+function setOrderType(type) {
+  selectedOrderType = type;
+  const btnDineIn = document.getElementById('btn-dinein');
+  const btnTakeaway = document.getElementById('btn-takeaway');
+  
+  if(type === 'Dine In') {
+    btnDineIn.className = "flex-1 py-3 rounded-xl font-bold text-sm transition-all text-white bg-textDark shadow-md";
+    btnTakeaway.className = "flex-1 py-3 rounded-xl font-bold text-sm transition-all text-textSoft hover:text-textDark";
+  } else {
+    btnTakeaway.className = "flex-1 py-3 rounded-xl font-bold text-sm transition-all text-white bg-textDark shadow-md";
+    btnDineIn.className = "flex-1 py-3 rounded-xl font-bold text-sm transition-all text-textSoft hover:text-textDark";
+  }
+}
+
+function processCheckout() {
+  const nameInput = document.getElementById('customer-name').value.trim();
+  if(!nameInput) {
+    alert("Please enter your name.");
+    return;
+  }
+  
+  closeCheckoutModal();
+  generateStruk(nameInput, selectedOrderType);
+}
+
+function generateStruk(custName, orderType) {
+  document.getElementById('struk-cust-name').textContent = custName;
+  document.getElementById('struk-order-type').textContent = orderType;
+  
+  const container = document.getElementById('struk-items');
+  container.innerHTML = cart.map(c => `
+    <div class="flex justify-between items-start gap-4">
+      <div class="flex-1">
+        <p class="text-textDark font-bold text-base">${c.name}</p>
+        ${c.note ? `<p class="text-textSoft text-sm mt-0.5">Note: ${c.note}</p>` : ''}
+        <p class="text-textSoft font-semibold text-sm mt-1">Qty: ${c.qty} <span class="text-bgCream/0 select-none">|</span> <span class="text-textDark/50 text-xs">${formatRp(c.price)}</span></p>
+      </div>
+      <div class="text-right flex-shrink-0">
+        <p class="text-textDark font-bold text-base">${formatRp(c.price * c.qty)}</p>
+      </div>
+    </div>
+  `).join('');
+
+  const total = cart.reduce((sum, c) => sum + c.price * c.qty, 0);
+  document.getElementById('struk-total').textContent = formatRp(total);
+
+  document.getElementById('menu-page').classList.add('hide');
+  document.getElementById('struk-page').classList.add('show');
+  lucide.createIcons();
+  window.scrollTo(0, 0);
+}
+
+function resetAll() {
+  cart = [];
+  document.getElementById('customer-name').value = '';
+  setOrderType('Dine In');
+  
+  document.getElementById('struk-page').classList.remove('show');
+  document.getElementById('menu-page').classList.remove('hide');
+  
+  updateCartUI();
+  window.scrollTo(0, 0);
+}
+
+function formatRp(n) {
+  return 'Rp ' + n.toLocaleString('id-ID');
+}
+</script>
+</body>
+</html>
